@@ -93,7 +93,7 @@ Infisical offers a Docker image, Docker Compose, a Helm chart, and Linux package
 
 - **It runs on all four distributions, on amd64 and arm64.** The Linux packages are amd64 only for now, and come from a repository you add by piping a setup script into `bash`.
 - **One pin, checked.** `infisical_version` and `image_digest` go into the unit together, and Podman pulls by the digest, so a tag that's re-pushed upstream can't change what your hosts run.
-- **Upgrades are a diff.** Change both inputs and `conn3x plan` shows the new image in the unit file. The apply restarts Infisical on it, and Infisical runs its database migrations as it starts.
+- **Upgrades are a diff.** Change both inputs and `conn3x plan` shows the new image in the unit file. The apply restarts Infisical on it, and Infisical runs its database migrations as it starts. The apply waits for it to listen again before it finishes.
 
 The container keeps nothing of its own. Everything Infisical stores is in PostgreSQL, so there's no volume to back up, only the database and `keys.env`.
 
@@ -106,7 +106,7 @@ On each host, in order:
 1. Creates `/etc/infisical`, mode `0700`, owned by root.
 2. If `/etc/infisical/keys.env` doesn't exist, writes it, mode `0600`: `ENCRYPTION_KEY` as 16 random bytes in hex and `AUTH_SECRET` as 32 random bytes in base64, both from `/dev/urandom`. Once the file exists the circuit never touches it again, so neither key changes under a running instance.
 3. Through [circuit-podman](https://github.com/conn3xorg/circuit-podman) v0.1.0, installs Podman and runs `docker.io/infisical/infisical:VERSION@DIGEST` as `infisical.service`: a Quadlet unit on the host network that reads `keys.env`, with `HOST`, `PORT` and `SITE_URL` in the unit. `db_connection_uri`, `redis_url` and `environment` go to `/etc/containers/env/infisical.env`, mode `0600`, written from ephemeral values so they never reach the plan or state.
-4. Waits up to ten minutes for Infisical to open its port. On a first start it pulls the image, which is about 600 MB compressed, and runs its migrations before it listens.
+4. Waits up to ten minutes for Infisical to open its port. On a first start it pulls the image, which is about 600 MB compressed, and runs its migrations before it listens. After an upgrade or a changed setting restarts it, it waits again.
 
 A change to any input restarts Infisical, which took under a minute in testing.
 
