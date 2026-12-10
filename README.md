@@ -46,7 +46,7 @@ module "valkey" {
 }
 
 module "infisical" {
-  source = "github.com/conn3xorg/circuit-infisical?ref=v0.1.1"
+  source = "github.com/conn3xorg/circuit-infisical?ref=v0.1.2"
 
   depends_on = [module.postgres, module.valkey]
 
