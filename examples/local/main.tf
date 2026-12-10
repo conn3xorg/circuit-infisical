@@ -35,7 +35,7 @@ locals {
 
 # PostgreSQL and Valkey on the same host, each listening only on localhost.
 module "postgres" {
-  source = "github.com/conn3xorg/circuit-postgres?ref=v0.2.0"
+  source = "github.com/conn3xorg/circuit-postgres?ref=v0.6.0"
 
   hosts                = local.host
   ssh_port             = var.port
@@ -48,7 +48,7 @@ module "postgres" {
 }
 
 module "valkey" {
-  source = "github.com/conn3xorg/circuit-valkey?ref=v0.1.0"
+  source = "github.com/conn3xorg/circuit-valkey?ref=v0.4.0"
 
   hosts                = local.host
   ssh_port             = var.port
