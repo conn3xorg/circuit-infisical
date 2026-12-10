@@ -93,4 +93,22 @@ circuit "infisical" {
       timeout = "10m"
     }
   }
+
+  # A new image or setting restarts the container, and wait_for doesn't run
+  # again for that, since the old container still had the port open at plan
+  # time. Without this the apply ends while Infisical is still migrating,
+  # and the next plan finds the port closed.
+  # shortcut: a change to the secrets alone restarts it too but doesn't
+  # re-arm this, since they're write-only; add a revision output to
+  # circuit-podman if that matters.
+  step "restarted" {
+    depends_on = [conn3x_wait_for.infisical__ready]
+    command {
+      command = "for _ in $(seq 300); do awk '$4 == \"0A\" && $2 ~ /:${format("%04X", var.port)}$/ { f = 1 } END { exit !f }' /proc/net/tcp /proc/net/tcp6 2>/dev/null && exit 0; sleep 2; done; echo 'Infisical did not listen on port ${var.port} within 10 minutes of restarting. See journalctl -u infisical.' >&2; exit 1"
+      triggers = {
+        image       = local.image
+        environment = sha256(jsonencode([var.listen_address, var.port, var.site_url]))
+      }
+    }
+  }
 }

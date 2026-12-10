@@ -66,12 +66,20 @@ jobs:
           # Podman in the host container needs a rootful, privileged container.
           PODMAN: sudo podman
         run: ./up.sh
-      - name: Apply, then plan again with no changes
+      - name: Apply the previous release, then plan again with no changes
         working-directory: examples/local
         run: |
           conn3x init
+          conn3x apply -auto-approve -var infisical_version=v0.167.4 -var image_digest=sha256:80a3bb51bee4092b7332d000506d5740ba57b1c4d48550e50746fe9c5209715d
+          conn3x plan -detailed-exitcode -var infisical_version=v0.167.4 -var image_digest=sha256:80a3bb51bee4092b7332d000506d5740ba57b1c4d48550e50746fe9c5209715d
+          sudo podman exec circuit-infisical podman inspect infisical --format '{{.ImageName}}' | grep -q '@sha256:80a3bb51bee4092b7332d000506d5740ba57b1c4d48550e50746fe9c5209715d$'
+      # Infisical runs its database migrations as it starts on the new image.
+      - name: Upgrade to the default release, then plan again with no changes
+        working-directory: examples/local
+        run: |
           conn3x apply -auto-approve
           conn3x plan -detailed-exitcode
+          sudo podman exec circuit-infisical podman inspect infisical --format '{{.ImageName}}' | grep -q '@sha256:5d6342838a2ffecc433d6c78c86ea7ca62ff0dab8d2fa26333bceee7ddaa5ad6$'
       # The example's secrets reach the host write-only, so state holds
       # none of them, and nothing Conn3x writes under .terraform does either.
       # .terraform/modules is left out: it holds downloaded module code.
