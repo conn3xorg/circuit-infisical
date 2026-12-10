@@ -143,8 +143,8 @@ The circuit sees the file and keeps it. Point `db_connection_uri` at the existin
 | `site_url` | string | Required | The address people and clients reach Infisical at, such as `"https://secrets.example.com"`. Infisical uses it for CORS, links in emails and SSO redirects. |
 | `db_connection_uri` | string | Required | PostgreSQL connection URI, such as `"postgres://infisical:PASSWORD@127.0.0.1:5432/infisical"`. PostgreSQL 14 or later. Ephemeral and sensitive: it reaches the host's env file but never the plan or state. |
 | `redis_url` | string | Required | Redis or Valkey URL, such as `"redis://:PASSWORD@127.0.0.1:6379"`. Ephemeral and sensitive, like `db_connection_uri`. |
-| `infisical_version` | string | `"v0.167.4"` | Tag of `docker.io/infisical/infisical`. Change `image_digest` with it. |
-| `image_digest` | string | `"sha256:80a3bb51..."` | Digest of the image for `infisical_version`. Podman pulls by the digest. Find it on [Docker Hub](https://hub.docker.com/r/infisical/infisical/tags) or with `skopeo inspect docker://docker.io/infisical/infisical:TAG`. |
+| `infisical_version` | string | `"v0.167.23"` | Tag of `docker.io/infisical/infisical`. Change `image_digest` with it. |
+| `image_digest` | string | `"sha256:5d634283..."` | Digest of the image for `infisical_version`. Podman pulls by the digest. Find it on [Docker Hub](https://hub.docker.com/r/infisical/infisical/tags) or with `skopeo inspect docker://docker.io/infisical/infisical:TAG`. |
 | `listen_address` | string | `"127.0.0.1"` | Address Infisical listens on. `"0.0.0.0"` listens on every address. |
 | `port` | number | `8080` | Port Infisical listens on. |
 | `environment` | map(string) | `{}` | More of Infisical's [environment variables](https://infisical.com/docs/self-hosting/configuration/envars), such as `SMTP_HOST`, `SMTP_PASSWORD` or `TELEMETRY_ENABLED`. Ephemeral and sensitive: they go into the same env file and never the plan or state. The variables that have inputs of their own, and the two generated keys, aren't allowed here. |

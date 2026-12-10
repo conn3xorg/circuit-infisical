@@ -35,7 +35,7 @@ variable "ssh_become" {
 
 variable "infisical_version" {
   type        = string
-  default     = "v0.167.4"
+  default     = "v0.167.23"
   description = "Tag of the docker.io/infisical/infisical image, such as \"v0.167.4\". Change image_digest with it."
 
   validation {
@@ -46,7 +46,7 @@ variable "infisical_version" {
 
 variable "image_digest" {
   type        = string
-  default     = "sha256:80a3bb51bee4092b7332d000506d5740ba57b1c4d48550e50746fe9c5209715d"
+  default     = "sha256:5d6342838a2ffecc433d6c78c86ea7ca62ff0dab8d2fa26333bceee7ddaa5ad6"
   description = "Digest of the image for infisical_version, such as \"sha256:80a3...\". Podman pulls by the digest, so a tag that moves upstream can't change what runs."
 
   validation {
